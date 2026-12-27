@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const token = process.env.META_ACCESS_TOKEN;
     if (!token) return NextResponse.json({ error: 'Token 未設定' }, { status: 400 });
@@ -18,7 +18,9 @@ export async function GET(req: NextRequest) {
     try {
       const threadsRes = await fetch(`https://graph.threads.net/v1.0/me?fields=id,username&access_token=${token}`);
       threadsData = await threadsRes.json();
-    } catch (e) {}
+    } catch {
+      // Ignore Threads lookup failure if token is Meta-only
+    }
 
     return NextResponse.json({
       success: true,
@@ -29,7 +31,8 @@ export async function GET(req: NextRequest) {
       raw_debug: debugData.data
     });
 
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '未知錯誤';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
