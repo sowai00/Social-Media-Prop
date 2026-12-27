@@ -11,7 +11,7 @@ import { PersonaLab } from '@/components/PersonaLab';
 import { PlatformsView } from '@/components/PlatformsView';
 import { ToastContainer } from '@/components/Toast';
 import { usePersonas } from '@/hooks/use-personas';
-import { createDemoImageDataUrl, getDemoCaption } from '@/lib/demo-data';
+import { DEMO_SAMPLE_PHOTOS, getDemoCaption, loadImageUrlAsDataUrl } from '@/lib/demo-data';
 import {
   PHOTO_FILTERS,
   type AspectPreset,
@@ -30,7 +30,7 @@ export default function Dashboard() {
   const [customGeminiKey, setCustomGeminiKey] = useState('');
 
   const [selectedImage, setSelectedImage] = useState<string | null>(() =>
-    IS_DEMO_ONLY ? createDemoImageDataUrl() : null
+    IS_DEMO_ONLY ? DEMO_SAMPLE_PHOTOS[0].path : null
   );
   const [aspectPreset, setAspectPreset] = useState<AspectPreset>('original');
   const [personaFilters, setPersonaFilters] = useState<Record<string, PhotoFilterId>>({});
@@ -151,6 +151,17 @@ export default function Dashboard() {
     }
   };
 
+  const handleSelectSamplePhoto = async (path: string) => {
+    try {
+      const dataUrl = await loadImageUrlAsDataUrl(path);
+      setSelectedImage(dataUrl);
+      setPersonaImages({});
+      setPublishedState({});
+    } catch {
+      setSelectedImage(path);
+    }
+  };
+
   const toggleDemoMode = () => {
     if (IS_DEMO_ONLY) {
       pushToast('info', '公開展示模式', '此網站設定為公開 Demo，如需連接真實帳號請自行部署。');
@@ -160,8 +171,7 @@ export default function Dashboard() {
     setDemoMode(next);
     if (next) {
       if (!selectedImage) {
-        const sample = createDemoImageDataUrl();
-        if (sample) setSelectedImage(sample);
+        void handleSelectSamplePhoto(DEMO_SAMPLE_PHOTOS[0].path);
       }
       pushToast('info', '已開啟 Try Demo Mode', '無需設定 Gemini 或 Meta API Key 即可試用完整流程。');
     } else {
@@ -235,13 +245,17 @@ export default function Dashboard() {
       headers['x-gemini-api-key'] = customGeminiKey.trim();
     }
 
+    const imageForAi = selectedImage.startsWith('/')
+      ? await loadImageUrlAsDataUrl(selectedImage)
+      : selectedImage;
+
     const results = await Promise.allSettled(
       personas.map(async (p) => {
         const res = await fetch('/api/generate-image', {
           method: 'POST',
           headers,
           body: JSON.stringify({
-            image: selectedImage,
+            image: imageForAi,
             customPrompt: p.prompt,
             language: p.lang,
             personaName: p.name,
@@ -286,8 +300,11 @@ export default function Dashboard() {
   };
 
   const getPreparedImageForPersona = async (personaId: string): Promise<string> => {
-    const baseImg = getPersonaImage(personaId);
+    let baseImg = getPersonaImage(personaId);
     if (!baseImg) throw new Error('No image selected');
+    if (baseImg.startsWith('/')) {
+      baseImg = await loadImageUrlAsDataUrl(baseImg);
+    }
     const filterId = getPersonaFilter(personaId);
     const cssFilter = PHOTO_FILTERS.find((f) => f.id === filterId)?.cssFilter || 'none';
     if (aspectPreset === 'original' && cssFilter === 'none') {
@@ -499,6 +516,7 @@ export default function Dashboard() {
                   aspectPreset={aspectPreset}
                   isGenerating={isAnyGenerating}
                   onSelectFile={handleSelectFile}
+                  onSelectSamplePhoto={handleSelectSamplePhoto}
                   onTriggerFilePicker={() => fileInputRef.current?.click()}
                   onReset={() => {
                     setSelectedImage(null);

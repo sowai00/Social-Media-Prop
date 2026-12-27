@@ -6,18 +6,38 @@
 
 **Social Media Prop** 係一個專為香港創作者打造嘅社交媒體管理平台。只需上傳一張相片，即可透過 AI 並行生成多種 Persona 風格嘅廣東話/多語言文案、套用相片風格濾鏡或 AI 修圖，並一鍵同步發佈到 **Facebook Page**、**Instagram Business** 同 **Threads**。
 
+🌐 **線上即時試用 (Live Demo)**：[https://social-media-prop.vercel.app/](https://social-media-prop.vercel.app/)
+
 ---
 
-## 畫面預覽 (Demo & Screenshots)
+## 畫面預覽與示範相片 (Demo & Screenshots)
 
-> 💡 **提示**：未有 API Key 都可以直接點擊右上角 **Try Demo Mode**，即時體驗上載示範相片、風格濾鏡、文案生成同模擬多平台發佈流程！
+> 💡 **提示**：線上版已預設開啟 **Demo Mode**，無需任何 API Key 即可直接試用！
 
-<!-- 將你錄製好嘅 30 秒操作 GIF 放到 docs/demo.gif 即可自動顯示 -->
-<!-- ![Social Media Prop Demo](./docs/demo.gif) -->
+![Social Media Prop Studio](./docs/studio.png)
 
-| Content Studio | Persona Lab & Preview |
+### 內置示範測試相片 (Built-in Sample Photos)
+網站內置兩張香港主題測試相片，點擊即可一鍵載入測試不同濾鏡同 Persona 風格：
+
+| ☕️ 港式 Cafe 蛋撻 (`Foodie Leo`) | 🚊 香港日落街景 (`Vibe Master`) |
 | :---: | :---: |
-| *上傳相片 · 濾鏡切換 · 一鍵全發* | *自訂 Persona · IG / Threads / FB 預覽* |
+| <img src="./public/demo/hk-cafe.jpg" width="320" alt="HK Cafe Demo" /> | <img src="./public/demo/hk-street.jpg" width="320" alt="HK Street Demo" /> |
+
+---
+
+## 如何使用與測試 (How to Use)
+
+1. **打開網站**：前往 [https://social-media-prop.vercel.app/](https://social-media-prop.vercel.app/)（或本地 `http://localhost:3000`）。
+2. **選擇相片**：
+   - 直接使用預設載入嘅示範相片，或點擊下方 **☕️ 港式 Cafe 蛋撻** / **🚊 香港日落街景** 按鈕切換；亦可以拖放你自己嘅相片。
+   - 可選擇 **原圖 / 1:1 正方形 / 4:5 IG 直向** 裁切比例並下載圖片。
+3. **生成多風格文案**：
+   - 點擊 **一鍵生成全部文案**，系統會同時為 **Foodie Leo (美食)**、**Leo Memory (感性)**、**Vibe Master (氛圍)** 生成對應風格貼文。
+   - *(選填)* 如果你想喺公開 Demo 試用真實 Gemini AI 分析你嘅相片，可以喺頂部 **Demo Mode** 橫幅貼上你自己嘅免費 [Google AI Studio Key](https://aistudio.google.com/apikey)（只會暫存於你當前瀏覽器頁面）。
+4. **微調濾鏡與預覽**：
+   - 喺每張 Persona 卡片切換相片濾鏡（**美食暖調 / 菲林回憶 / 文青氛圍 / 黑白質感**），並點擊右上角圖示預覽 **Instagram**、**Threads** 或 **Facebook Page** 實際排版效果。
+5. **模擬／一鍵全平台發佈**：
+   - 點擊 **一鍵全平台發佈 (FB + IG + Threads)** 測試發佈流程；如需自訂專屬 Persona，可切換至 **AI Lab**（自動儲存在 `localStorage`）。
 
 ```mermaid
 flowchart LR

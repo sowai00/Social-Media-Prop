@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Camera, Download, Loader2, RotateCcw, Upload, Zap } from 'lucide-react';
+import { DEMO_SAMPLE_PHOTOS } from '@/lib/demo-data';
 import type { AspectPreset } from '@/types/social';
 
 interface MediaStudioProps {
@@ -9,6 +10,7 @@ interface MediaStudioProps {
   aspectPreset: AspectPreset;
   isGenerating: boolean;
   onSelectFile: (file: File) => void;
+  onSelectSamplePhoto: (path: string) => void;
   onTriggerFilePicker: () => void;
   onReset: () => void;
   onGenerateAll: () => void;
@@ -21,6 +23,7 @@ export function MediaStudio({
   aspectPreset,
   isGenerating,
   onSelectFile,
+  onSelectSamplePhoto,
   onTriggerFilePicker,
   onReset,
   onGenerateAll,
@@ -154,10 +157,24 @@ export function MediaStudio({
                 <RotateCcw size={14} /> 重設
               </button>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] text-slate-500 font-semibold">試用示範相片：</span>
+              {DEMO_SAMPLE_PHOTOS.map((sample) => (
+                <button
+                  key={sample.id}
+                  type="button"
+                  onClick={() => onSelectSamplePhoto(sample.path)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-[11px] font-semibold text-slate-300 transition-colors"
+                >
+                  {sample.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       ) : (
-        <div className="text-center space-y-4 p-8">
+        <div className="text-center space-y-5 p-8">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-indigo-400 shadow-inner">
             <Upload size={28} />
           </div>
@@ -168,6 +185,22 @@ export function MediaStudio({
             <p className="text-xs text-slate-500 mt-1">
               支援 JPG、PNG、WebP — 一張相即可生成多個帳號風格貼文
             </p>
+          </div>
+          <div
+            className="flex flex-wrap items-center justify-center gap-2 pt-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="text-[11px] text-slate-500 font-semibold">或試用示範相片：</span>
+            {DEMO_SAMPLE_PHOTOS.map((sample) => (
+              <button
+                key={sample.id}
+                type="button"
+                onClick={() => onSelectSamplePhoto(sample.path)}
+                className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors"
+              >
+                {sample.label}
+              </button>
+            ))}
           </div>
         </div>
       )}
