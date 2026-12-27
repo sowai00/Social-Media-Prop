@@ -1,6 +1,31 @@
 # Social Media Prop 📸✨
 
+[![CI](https://github.com/sowai00/Social-Media-Prop/actions/workflows/ci.yml/badge.svg)](https://github.com/sowai00/Social-Media-Prop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](./LICENSE)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsowai00%2FSocial-Media-Prop&env=NEXT_PUBLIC_DEMO_ONLY&envDescription=Set%20NEXT_PUBLIC_DEMO_ONLY%3Dtrue%20for%20a%20safe%20public%20demo%2C%20or%20false%20for%20your%20own%20private%20studio.)
+
 **Social Media Prop** 係一個專為香港創作者打造嘅社交媒體管理平台。只需上傳一張相片，即可透過 AI 並行生成多種 Persona 風格嘅廣東話/多語言文案、套用相片風格濾鏡或 AI 修圖，並一鍵同步發佈到 **Facebook Page**、**Instagram Business** 同 **Threads**。
+
+---
+
+## 畫面預覽 (Demo & Screenshots)
+
+> 💡 **提示**：未有 API Key 都可以直接點擊右上角 **Try Demo Mode**，即時體驗上載示範相片、風格濾鏡、文案生成同模擬多平台發佈流程！
+
+<!-- 將你錄製好嘅 30 秒操作 GIF 放到 docs/demo.gif 即可自動顯示 -->
+<!-- ![Social Media Prop Demo](./docs/demo.gif) -->
+
+| Content Studio | Persona Lab & Preview |
+| :---: | :---: |
+| *上傳相片 · 濾鏡切換 · 一鍵全發* | *自訂 Persona · IG / Threads / FB 預覽* |
+
+```mermaid
+flowchart LR
+    A["上傳 1 張相片 / Demo Mode"] --> B["套用 Persona 濾鏡 & AI 修圖"]
+    B --> C["Gemini 並行生成多風格廣東話文案"]
+    C --> D["IG / Threads / FB 即時預覽"]
+    D --> E["一鍵全平台發佈 (Publish All)"]
+```
 
 ---
 
@@ -87,6 +112,12 @@ bun dev
 ```
 
 打開 [http://localhost:3000](http://localhost:3000) 即可開始使用！
+
+---
+
+## 授權條款 (License)
+
+本專案採用 [MIT License](./LICENSE) 開源授權，歡迎 Fork 同二次開發。
 
 ---
 

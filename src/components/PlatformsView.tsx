@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Camera, CheckCircle2, Loader2, MessageCircle, Search, ShieldCheck } from 'lucide-react';
+import { Camera, CheckCircle2, ExternalLink, Info, Loader2, MessageCircle, Search, ShieldCheck } from 'lucide-react';
 
 interface InspectResult {
   success?: boolean;
@@ -17,11 +17,12 @@ interface InspectResult {
 }
 
 interface PlatformsViewProps {
+  isDemoOnly?: boolean;
   onConnectMeta: () => void;
   onConnectThreads: () => void;
 }
 
-export function PlatformsView({ onConnectMeta, onConnectThreads }: PlatformsViewProps) {
+export function PlatformsView({ isDemoOnly, onConnectMeta, onConnectThreads }: PlatformsViewProps) {
   const [inspecting, setInspecting] = useState(false);
   const [inspectData, setInspectData] = useState<InspectResult | null>(null);
 
@@ -42,6 +43,28 @@ export function PlatformsView({ onConnectMeta, onConnectThreads }: PlatformsView
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-28">
+      {isDemoOnly && (
+        <div className="p-5 rounded-3xl border border-amber-500/30 bg-amber-950/25 text-amber-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Info size={18} className="text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-sm">目前為公開展示模式 (Public Demo Showcase)</p>
+              <p className="text-amber-200/80 mt-0.5 leading-relaxed">
+                為保護帳號安全，公開示範網站已停用真實 OAuth 連結同發文。你可以免費一鍵部署自己嘅專屬版本，並填入自己嘅 Meta / Gemini Key。
+              </p>
+            </div>
+          </div>
+          <a
+            href="https://vercel.com/new/clone?repository-url=https://github.com/sowai00/Social-Media-Prop"
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl flex items-center gap-1.5 transition-colors"
+          >
+            免費部署專屬版 <ExternalLink size={13} />
+          </a>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight">
@@ -123,10 +146,11 @@ export function PlatformsView({ onConnectMeta, onConnectThreads }: PlatformsView
           </div>
           <button
             type="button"
+            disabled={isDemoOnly}
             onClick={onConnectMeta}
-            className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-colors"
+            className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            立即連結 Meta 平台
+            {isDemoOnly ? '公開展示模式已停用' : '立即連結 Meta 平台'}
           </button>
         </div>
 
@@ -142,10 +166,11 @@ export function PlatformsView({ onConnectMeta, onConnectThreads }: PlatformsView
           </div>
           <button
             type="button"
+            disabled={isDemoOnly}
             onClick={onConnectThreads}
-            className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-colors"
+            className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            立即連結 Threads
+            {isDemoOnly ? '公開展示模式已停用' : '立即連結 Threads'}
           </button>
         </div>
       </div>

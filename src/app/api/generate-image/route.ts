@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { parseImageDataUrl } from '@/lib/validation';
 
-const apiKey = (process.env.GOOGLE_AI_STUDIO_API_KEY || '').trim();
+const serverApiKey = (process.env.GOOGLE_AI_STUDIO_API_KEY || '').trim();
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,6 +12,9 @@ export async function POST(req: NextRequest) {
       language?: string;
       personaName?: string;
     };
+
+    const userApiKey = (req.headers.get('x-gemini-api-key') || '').trim();
+    const apiKey = userApiKey || serverApiKey;
 
     if (!image || typeof image !== 'string') {
       return NextResponse.json({ error: '請先上傳圖片。' }, { status: 400 });

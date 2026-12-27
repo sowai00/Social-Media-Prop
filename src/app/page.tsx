@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { FlaskConical, KeyRound } from 'lucide-react';
 import { Sidebar, MobileNav } from '@/components/Navigation';
 import { MediaStudio } from '@/components/MediaStudio';
 import { PersonaCard } from '@/components/PersonaCard';
@@ -10,6 +11,7 @@ import { PersonaLab } from '@/components/PersonaLab';
 import { PlatformsView } from '@/components/PlatformsView';
 import { ToastContainer } from '@/components/Toast';
 import { usePersonas } from '@/hooks/use-personas';
+import { createDemoImageDataUrl, getDemoCaption } from '@/lib/demo-data';
 import {
   PHOTO_FILTERS,
   type AspectPreset,
@@ -19,11 +21,17 @@ import {
   type ViewTab,
 } from '@/types/social';
 
+const IS_DEMO_ONLY = process.env.NEXT_PUBLIC_DEMO_ONLY === 'true';
+
 export default function Dashboard() {
   const [activeView, setActiveView] = useState<ViewTab>('dashboard');
   const { personas, setPersonas, resetPersonas } = usePersonas();
+  const [demoMode, setDemoMode] = useState(IS_DEMO_ONLY);
+  const [customGeminiKey, setCustomGeminiKey] = useState('');
 
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(() =>
+    IS_DEMO_ONLY ? createDemoImageDataUrl() : null
+  );
   const [aspectPreset, setAspectPreset] = useState<AspectPreset>('original');
   const [personaFilters, setPersonaFilters] = useState<Record<string, PhotoFilterId>>({});
   const [personaImages, setPersonaImages] = useState<Record<string, string>>({});
@@ -143,10 +151,39 @@ export default function Dashboard() {
     }
   };
 
+  const toggleDemoMode = () => {
+    if (IS_DEMO_ONLY) {
+      pushToast('info', '公開展示模式', '此網站設定為公開 Demo，如需連接真實帳號請自行部署。');
+      return;
+    }
+    const next = !demoMode;
+    setDemoMode(next);
+    if (next) {
+      if (!selectedImage) {
+        const sample = createDemoImageDataUrl();
+        if (sample) setSelectedImage(sample);
+      }
+      pushToast('info', '已開啟 Try Demo Mode', '無需設定 Gemini 或 Meta API Key 即可試用完整流程。');
+    } else {
+      pushToast('info', '已切換回 Live Mode');
+    }
+  };
+
   const handleTransformImage = async (personaId: string) => {
     if (!selectedImage) return;
     const persona = personas.find((p) => p.id === personaId);
     setTransformingIds((prev) => ({ ...prev, [personaId]: true }));
+
+    if (demoMode) {
+      await new Promise((r) => setTimeout(r, 500));
+      setPersonaFilters((prev) => ({
+        ...prev,
+        [personaId]: persona?.defaultFilter || 'warm-food',
+      }));
+      setTransformingIds((prev) => ({ ...prev, [personaId]: false }));
+      pushToast('success', `[Demo] ${persona?.name || ''} 已套用模擬 AI 修圖風格`);
+      return;
+    }
 
     try {
       const res = await fetch('/api/transform-image', {
@@ -181,11 +218,28 @@ export default function Dashboard() {
     setGeneratingIds(nextGenerating);
     setFallbackIds({});
 
+    if (demoMode && !customGeminiKey.trim()) {
+      await new Promise((r) => setTimeout(r, 600));
+      const demoCaptions: Record<string, string> = {};
+      personas.forEach((p) => {
+        demoCaptions[p.id] = getDemoCaption(p);
+      });
+      setGeneratedCaptions((prev) => ({ ...prev, ...demoCaptions }));
+      setGeneratingIds({});
+      pushToast('success', '[Demo] 已生成全部 Persona 示範文案');
+      return;
+    }
+
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (customGeminiKey.trim()) {
+      headers['x-gemini-api-key'] = customGeminiKey.trim();
+    }
+
     const results = await Promise.allSettled(
       personas.map(async (p) => {
         const res = await fetch('/api/generate-image', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             image: selectedImage,
             customPrompt: p.prompt,
@@ -249,6 +303,14 @@ export default function Dashboard() {
     const key = `${personaId}:${platform}`;
     setPublishingState((prev) => ({ ...prev, [key]: true }));
 
+    if (demoMode) {
+      await new Promise((r) => setTimeout(r, 500));
+      setPublishedState((prev) => ({ ...prev, [key]: true }));
+      setPublishingState((prev) => ({ ...prev, [key]: false }));
+      pushToast('success', `[Demo] 模擬發佈至 ${platform.toUpperCase()} 成功！`, 'Demo Mode 不會真正發文到社交平台。');
+      return;
+    }
+
     try {
       const imageToSend = await getPreparedImageForPersona(personaId);
       const endpoint =
@@ -287,6 +349,19 @@ export default function Dashboard() {
     if (!caption || !selectedImage) return;
 
     setPublishingAllIds((prev) => ({ ...prev, [personaId]: true }));
+
+    if (demoMode) {
+      await new Promise((r) => setTimeout(r, 650));
+      setPublishedState((prev) => ({
+        ...prev,
+        [`${personaId}:fb`]: true,
+        [`${personaId}:ig`]: true,
+        [`${personaId}:threads`]: true,
+      }));
+      setPublishingAllIds((prev) => ({ ...prev, [personaId]: false }));
+      pushToast('success', '[Demo] 模擬全平台發佈完成', 'FB ✓ · IG ✓ · THREADS ✓');
+      return;
+    }
 
     try {
       const imageToSend = await getPreparedImageForPersona(personaId);
@@ -371,12 +446,45 @@ export default function Dashboard() {
               ? 'AI Lab'
               : 'Platforms'}
           </p>
-          <div className="text-[11px] text-slate-500 font-medium hidden sm:block">
-            {personas.length} 個活躍 Persona
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleDemoMode}
+              className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 border transition-all ${
+                demoMode
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-lg shadow-amber-500/10'
+                  : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-indigo-500/60'
+              }`}
+            >
+              <FlaskConical size={13} />
+              {demoMode ? 'DEMO MODE ON' : 'Try Demo Mode'}
+            </button>
+            <div className="text-[11px] text-slate-500 font-medium hidden sm:block">
+              {personas.length} 個活躍 Persona
+            </div>
           </div>
         </header>
 
         <div className="relative z-10 flex-1 overflow-y-auto p-6 lg:p-10">
+          {demoMode && activeView === 'dashboard' && (
+            <div className="max-w-7xl mx-auto mb-6 p-3.5 rounded-2xl border border-amber-500/25 bg-amber-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs text-amber-200/90">
+                <span className="font-bold text-amber-300">Demo Mode：</span>
+                目前使用示範文案同模擬發佈。如有自己嘅免費 Google AI Studio Key，可貼上即時試用真實 AI 生成：
+              </p>
+              <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 min-w-[240px]">
+                <KeyRound size={13} className="text-slate-500 shrink-0" />
+                <input
+                  type="password"
+                  value={customGeminiKey}
+                  onChange={(e) => setCustomGeminiKey(e.target.value)}
+                  placeholder="選填：AIza... (僅存於本次頁面)"
+                  className="bg-transparent text-xs text-slate-200 placeholder:text-slate-600 outline-none w-full"
+                />
+              </div>
+            </div>
+          )}
+
           <AnimatePresence mode="wait">
             {activeView === 'dashboard' ? (
               <motion.div
@@ -464,6 +572,7 @@ export default function Dashboard() {
                 exit={{ opacity: 0 }}
               >
                 <PlatformsView
+                  isDemoOnly={IS_DEMO_ONLY}
                   onConnectMeta={() =>
                     window.open('/api/auth/meta/login?provider=meta', '_blank', 'width=600,height=700')
                   }
